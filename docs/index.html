@@ -7,8 +7,8 @@
 <meta name="description" content="FUN.INST 数字旅游。沿西湖的灯影去往湖心，跟随黄石的热雾与太浩湖的雪线，走进三段风景。 A bilingual journey through West Lake, Yellowstone and Lake Tahoe, with a poem for every view.">
 <title>FUN.INST · 数字旅游 · Digital Journeys</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=3">
-<script src="journeys.js" defer></script><script src="verses.js?v=3" defer></script><script src="tour.js?v=3" defer></script>
+<link rel="stylesheet" href="site.css?v=4">
+<script src="journeys.js?v=4" defer></script><script src="verses.js?v=4" defer></script><script src="tour.js?v=4" defer></script>
 </head>
 <body>
 <header id="home">
@@ -32,13 +32,14 @@
     <div id="frame">
       <img id="plate" alt="">
       <video id="film" playsinline muted preload="metadata" hidden></video>
-      <div id="verse" class="ink" aria-live="polite"></div>
+      <div id="verse" class="ink" aria-hidden="true" aria-live="polite"></div>
       <button id="point" hidden><span class="bull"></span></button>
     </div>
   </div>
+  <button class="poem-switch" id="poemToggle" aria-controls="verse" aria-pressed="false" hidden></button>
   <div class="hud north"><button id="leave"></button><div class="modes"></div></div>
   <div class="hud south">
-    <button id="reread"></button><button id="sound" hidden></button><button id="again"></button>
+    <button id="reread"></button><button id="showFilm" hidden></button><button id="sound" hidden></button><button id="again"></button>
     <button id="back"></button><button id="action"></button>
   </div>
   <p id="voice" class="sr" aria-live="polite"></p>
@@ -47,6 +48,7 @@
   <img id="leafImage" alt="">
   <video id="leafVideo" playsinline muted preload="none" hidden></video>
   <div id="leafPoem" class="ink" aria-live="polite"></div>
+  <button class="poem-switch" id="pageToggle" aria-controls="leafPoem" aria-pressed="false" hidden></button>
   <div class="hud north"><button id="shut"></button><div class="modes"></div></div>
   <div class="hud south"><button id="before"></button><button id="after"></button></div>
 </dialog>

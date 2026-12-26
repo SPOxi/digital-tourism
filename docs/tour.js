@@ -5,7 +5,7 @@
  const video=$('film'),viewer=$('viewer'),img=$('plate'),stage=$('stage'),frame=$('frame');
  const point=$('point');
  let active=0,trip=null,scene=0,mode='still',tall=false,done=false,tick=0,epoch=0,origin=null;
- const src=file=>'media/'+file;
+ const src=file=>'media/'+file+(file.endsWith('.mp4')?'?v=4':'');
  const stateText=(key,txt)=>{$(key).textContent=txt};
  let language='zh',verseKey='';
  const query=new URLSearchParams(location.search).get('lang');
@@ -54,6 +54,7 @@
    close:'M5 5l14 14M5 19L19 5',next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',
    play:'M7 4l12 8-12 8Z',pause:'M8 5v14M16 5v14',
    again:'M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6',
+   reel:'M3 4h18v16H3ZM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4M10 9l4 3-4 3Z',
    read:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
    mute:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m-5 0l5-5',
    sound:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m2-9q6 6 0 12',
@@ -74,14 +75,49 @@
   'lake-tahoe':['right','left','right']
  };
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const seven={start:0,step:1.12,fade:.64,delay:.12};
- function timing(t,n){
-   const v=t.video,p=keyOf(t).poems;
-   if(!v)return seven;
-   const start=p[n][0],end=p[n+1]?.[0]??v.duration;
-   const length=Math.max(.1,(start<v.pause&&end>v.pause?v.pause:end)-start);
-   return {start,step:length*.16,fade:Math.min(.85,length*.092),delay:Math.min(.18,length*.02)};
+ const verse=$('verse'),leafPoem=$('leafPoem');
+ let demo=false,poemOpen=false,resumeOnClose=false,pageOpen=true;
+ const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+ function fade(element,value){
+   const opacity=String(Math.round(value*1000)/1000);
+   if(element.style.opacity!==opacity)element.style.opacity=opacity;
  }
+ // Every cue is relative to the decoded frame. Scrubbing, switching language and pausing preserve it.
+ function project(time){
+   const elapsed=time%16;
+   const opacity=done?0:reduced.matches?1:1-smooth((elapsed-14.4)/1.6);
+   fade(verse,opacity);
+   verse.style.setProperty('--light-in',reduced.matches?'1':String(smooth(elapsed/3)));
+   const rows=verse.firstElementChild?.children;
+   if(rows)for(let i=0;i<rows.length;i++)fade(rows[i],reduced.matches?1:smooth((elapsed-i*3)/3));
+ }
+ function poemButton(button,el,on){
+   const label=on?['收起诗文','Hide poem']:['读整首诗','Show poem'];
+   control(button.id,'read',...label);
+   if(!enMode()){button.dataset.icon='ink';button.textContent='诗'}
+   button.setAttribute('aria-pressed',String(on));
+   button.hidden=el.hidden;
+   el.setAttribute('aria-hidden',String(!on));
+   el.classList.toggle('open',on);
+ }
+ function setPoem(on){
+   poemOpen=on;
+   if(!on)resumeOnClose=false;
+   poemButton($('poemToggle'),verse,on);
+ }
+ $('poemToggle').onclick=()=>{
+   if(demo||!trip)return;
+   const resume=poemOpen&&resumeOnClose;
+   if(!poemOpen&&mode==='film'){
+     resumeOnClose=!video.paused&&!done&&scene!==1;
+     video.pause();
+   }
+   setPoem(!poemOpen);
+   if(resume&&!document.hidden)tryPlay();
+ };
+ $('pageToggle').onclick=()=>{
+   pageOpen=!pageOpen;poemButton($('pageToggle'),leafPoem,pageOpen);
+ };
  function ink(el,t,n){
    const poem=keyOf(t).poems[n];
    el.hidden=!poem;
@@ -90,7 +126,6 @@
    el.dataset.side=placement[t.id]?.[n]||'right';
    el.dataset.trip=t.id;el.dataset.shot=n;
    el.dataset.level=t.id==='west-lake'?n===0?'snow':n>=7?'interior':'night':'day';
-   el.dataset.vertical=t.id==='west-lake'&&[0,1,2,3,7].includes(n)?'low':'high';
    el.setAttribute('aria-label',both(cn+'。'+zhp,en+'. '+enp.replaceAll(' / ',' ')));
    const lines=make('p',null,'lines '+(enMode()?'english':'brush'));
    lines.lang=enMode()?'en':'zh-CN';
@@ -98,30 +133,6 @@
    for(const row of rows)lines.append(make('span',row));
    el.replaceChildren(lines);
  }
- function reveal(el,t,time){
-   const rows=el.firstElementChild?.children;
-   if(!rows)return;
-   for(let i=0;i<rows.length;i++){
-     let x=reduced.matches?1:Math.min(1,Math.max(0,(time-t.start-t.delay-t.step*i)/t.fade));
-     const opacity=String(Math.round(x*x*(3-2*x)*1000)/1000);
-     if(rows[i].style.opacity!==opacity)rows[i].style.opacity=opacity;
-   }
- }
- // Film uses the decoder clock. Stills use one short animation only on entry.
- function onPaper(el){
-   let clock=0,raf=0;
-   function paint(now){
-    const time=(now-clock)/1000;
-    reveal(el,seven,time);
-    if(time<4.3&&!reduced.matches)raf=requestAnimationFrame(paint);
-   }
-   return {
-    start(){cancelAnimationFrame(raf);clock=performance.now();paint(clock)},
-    refresh(){cancelAnimationFrame(raf);paint(performance.now())},
-    stop(){cancelAnimationFrame(raf)}
-   }
- }
- const stillClock=onPaper($('verse')),bookClock=onPaper($('leafPoem'));
  const pages=list.flatMap(t=>keyOf(t).poems.map((p,n)=>({t,n})));
  const reader=$('reader'),leafVideo=$('leafVideo'),leafImage=$('leafImage');
  let leaf=0,reading=0;
@@ -129,10 +140,12 @@
   leaf=(leaf+change+pages.length)%pages.length;
   const {t,n}=pages[leaf],v=keyOf(t),poem=v.poems[n];
   reader.setAttribute('aria-label',both(poem[1],poem[2]));
-  ink($('leafPoem'),t,n);
+  ink(leafPoem,t,n);
+  if(!refresh)pageOpen=true;
+  poemButton($('pageToggle'),leafPoem,pageOpen);
   control('shut','close','关闭诗卷','Close poems');
   control('before','prev','上一首','Previous poem');control('after','next','下一首','Next poem');
-  if(refresh){bookClock.refresh();return}
+  if(refresh)return;
   const seq=++reading;
   const index=t.video?(t.id==='west-lake'?(n<5?0:n===5?1:2):Math.round(n*2/(v.poems.length-1))):n;
   leafImage.src=src(t.shots[index]);leafImage.alt=both(t.captions[index],v.views?.[index]||v.alt);
@@ -141,7 +154,7 @@
   leafVideo.onseeked=leafVideo.onloadedmetadata=leafVideo.onerror=null;
   if(t.video){
     const file=src(innerHeight>innerWidth?t.video.tall:t.video.wide);
-    const times=[3.5,12.5,20,25.5,30.5,38.2,42.5,49,60.5];
+    const times=[8,24,40,56,72,93,103,120,138];
     const at=t.id==='west-lake'?times[n]:Math.min(t.video.duration-.2,poem[0]+.5);
     function ready(){
      if(seq!==reading||!reader.open)return;
@@ -154,15 +167,15 @@
     }else if(leafVideo.readyState>=1)seek();
     else leafVideo.onloadedmetadata=seek;
   }
-  bookClock.start();wake(reader);
+  wake(reader);
  }
  function openBook(){
-   if(trip)video.pause();
+   if(trip){resumeOnClose=false;video.pause()}
    leaf=trip?Math.max(0,pages.findIndex(p=>p.t===trip&&p.n===currentIndex())):0;
    reader.showModal();newPage();
  }
  reader.onclose=()=>{
-   ++reading;bookClock.stop();leafVideo.onseeked=leafVideo.onloadedmetadata=null;
+   ++reading;leafVideo.onseeked=leafVideo.onloadedmetadata=null;
    leafVideo.removeAttribute('src');leafVideo.load();
    if(trip)wake(viewer);
  };
@@ -208,8 +221,8 @@
    ['从远处，看回来的路','A View of the Way Back'],
    ['在西湖，船会等你。点树之前，你可以一直留在水上。上岸以后，再从窗子里找一找来时的山。','On West Lake the boat waits for you. Tap the pine to go ashore. Find the same hills in the round window.'],
    ['西湖是有声互动影片，黄石与太浩湖为艺术构景的分镜。实际出行请参考当地指引。','West Lake is an interactive film with sound. Yellowstone and Lake Tahoe are illustrated studies. Follow local guidance when travelling.'],
-   ['轻触画面唤出按钮。点光圈进入近景。打开诗卷暂停影片，按左右键逐画读诗，按 Esc 返回。','Tap the view for controls. Tap the ring to move closer. Open Poems to pause the film, then use the arrows to turn each page. Press Esc to return.'],
-   ['原片题字取自唐代白居易《西湖晚归，回望孤山寺，赠诸客》与张祜《题杭州孤山寺》。逐句浮现的中英文诗均为新作。中文题诗用马善政毛笔字体。','The film quotes Tang poets Bai Juyi and Zhang Hu on Solitary Hill. The companion poems are original. Calligraphy is set in Ma Shan Zheng.']
+   ['点左上角的「诗」，停下来看整首，再点收起。西湖下方的胶片图标可切到自动演示，四句依次显现，全程连播。书本图标打开诗卷，左右翻阅。','Use the book at top left to show or hide a poem. At West Lake, the filmstrip plays all nine scenes with one new line every three seconds. The lower book opens the collection.'],
+   ['九幕慢游中的诗均为本作新写。中文用马善政毛笔字体，英文横排。','The poems are original. Chinese calligraphy is set in Ma Shan Zheng. Choose EN for English verse.']
   ].entries()){let e=make(i?'p':'h2');pair(e,...row);intro.append(e)}
   const license=make('a','Ma Shan Zheng · SIL OFL 1.1');license.href='OFL.txt';license.target='_blank';license.rel='noopener';intro.append(license);
   stateText('total',num(list.length));showFront(active);cards();if(trip)present();if(reader.open)newPage(0,true);
@@ -239,17 +252,33 @@ function size(){
   if(trip.video)return trip.id==='west-lake'?[4,5,8][scene]:[0,Math.floor(poems.length/2),poems.length-1][scene];
   return scene
  }
- let currentTiming=seven;
  function displayPoem(){
-  const n=currentIndex(),key=trip.id+'/'+mode+'/'+n+'/'+language;
+  const n=currentIndex(),key=trip.id+'/'+mode+'/'+n+'/'+language+'/'+demo;
   if(key!==verseKey){
-    const relabel=verseKey.slice(0,verseKey.lastIndexOf('/'))===key.slice(0,key.lastIndexOf('/'));
-    verseKey=key;ink($('verse'),trip,n);
-    if(mode==='film')currentTiming=timing(trip,n);
-    else if(relabel)stillClock.refresh();else stillClock.start();
+    const changed=verse.dataset.trip!==trip.id||Number(verse.dataset.shot)!==n;
+    verseKey=key;
+    ink(verse,trip,n);
+    viewer.dataset.playback=demo?'demo':'interactive';
+    if(demo){
+      $('poemToggle').hidden=true;
+      verse.setAttribute('aria-hidden','false');
+    }else{
+      verse.style.removeProperty('opacity');verse.style.removeProperty('--light-in');
+      setPoem(!changed&&poemOpen);
+    }
   }
-  if(mode==='film')reveal($('verse'),currentTiming,video.currentTime);
+  if(demo)project(video.currentTime);
  }
+ function chooseMode(film){
+   demo=film;
+   const url=new URL(location.href);
+   if(film)url.searchParams.set('mode','film');else url.searchParams.delete('mode');
+   try{history.replaceState(null,'',url)}catch{}
+ }
+ $('showFilm').onclick=()=>{
+   chooseMode(!demo);
+   gotoScene(0);
+ };
  function present(){
   if(!trip)return;
   const movie=mode==='film',v=keyOf(trip);
@@ -261,7 +290,9 @@ function size(){
   control('back','prev',scene===2?'回到停留点':'回到远景',scene===2?'Back to the pause':'First view');
   control('sound',video.muted?'mute':'sound',video.muted?'开启声音':'静音',video.muted?'Sound on':'Mute');
   $('sound').setAttribute('aria-pressed',String(!video.muted));
-  $('sound').hidden=!movie;$('back').hidden=scene===0;$('again').hidden=scene===0||done;
+  control('showFilm',demo?'tap':'reel',demo?'切换到互动漫游':'自动演示 · 逐句读诗',demo?'Interactive journey':'Play film with timed poetry');
+  $('showFilm').hidden=!movie||trip.id!=='west-lake';
+  $('sound').hidden=!movie;$('back').hidden=demo||scene===0;$('again').hidden=(!demo&&scene===0)||done;
   point.hidden=scene!==1;point.setAttribute('aria-label',both(trip.action,v.action));point.title=both(trip.action,v.action);
   const closingStill=done&&!tall;
   img.hidden=movie&&!closingStill;video.hidden=!movie||closingStill;
@@ -292,12 +323,14 @@ function size(){
  }
  function advance(){
   if(!trip)return;
+  if(poemOpen)setPoem(false);
   if(scene===1){gotoScene(2);return}
   if(mode==='film'){if(done)gotoScene(0);else if(video.paused)tryPlay();else video.pause()}
   else if(scene===2)leave();else gotoScene(1);
  }
  function gotoScene(n){
   if(!trip)return;
+  if(poemOpen)setPoem(false);
   scene=n;done=false;
   if(mode==='film'){
     video.pause();
@@ -309,6 +342,10 @@ function size(){
  function update(){
   if(!trip||mode!=='film')return;
   displayPoem();
+  if(demo){
+   scene=video.currentTime>=trip.video.resume?2:0;
+   return;
+  }
   if(scene===0&&video.currentTime>=trip.video.pause){
    gotoScene(1);
   }
@@ -317,13 +354,13 @@ function size(){
  video.ontimeupdate=()=>{if(video.paused||!tick)update()};video.onseeked=update;
  video.onplay=()=>{cancelAnimationFrame(tick);refreshAction();loop()};
  video.onpause=()=>{cancelAnimationFrame(tick);tick=0;refreshAction();update()};
- video.onended=()=>{if(scene===2){done=true;if(tall)video.currentTime=Math.max(trip.video.resume,trip.video.duration-3.5);present()}};
+ video.onended=()=>{if(trip&&(demo||scene===2)){done=true;if(tall)video.currentTime=Math.max(trip.video.resume,trip.video.duration-3.5);present()}};
  video.onerror=()=>{
   if(!trip||mode!=='film'||!video.getAttribute('src'))return;
-  mode='still';tall=false;present();stateText('voice',both('影片未能加载，改看静帧。','Video unavailable. Showing stills.'));
+  demo=false;mode='still';tall=false;present();stateText('voice',both('影片未能加载，改看静帧。','Video unavailable. Showing stills.'));
  };
  function clean(){
-  epoch++;cancelAnimationFrame(tick);stillClock.stop();verseKey='';trip=null;mode='still';video.pause();
+  epoch++;cancelAnimationFrame(tick);if(demo)chooseMode(false);setPoem(false);verseKey='';trip=null;mode='still';video.pause();
   video.removeAttribute('src');video.load();img.removeAttribute('src');document.title=homeTitle();
  }
  function navigate(){
@@ -337,6 +374,7 @@ function size(){
   if(trip)clean();
   if(!viewer.open){window.scrollTo({top:scrollY,behavior:'instant'});origin=document.activeElement;viewer.showModal()}
   trip=item;scene=0;done=false;stateText('voice','');
+  demo=item.id==='west-lake'&&new URLSearchParams(location.search).get('mode')==='film';
   mode=item.video?'film':'still';tall=mode==='film'&&innerHeight>innerWidth;
 
   if(mode==='film'){
@@ -362,11 +400,11 @@ function size(){
     return;
   }
   if(!trip)return;
-  if(e.key==='ArrowLeft'&&scene>0){e.preventDefault();gotoScene(scene-1)}
-  if(e.key==='ArrowRight'&&scene===0){e.preventDefault();gotoScene(1)}
+  if(!demo&&e.key==='ArrowLeft'&&scene>0){e.preventDefault();gotoScene(scene-1)}
+  if(!demo&&e.key==='ArrowRight'&&scene===0){e.preventDefault();gotoScene(1)}
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();advance()}
  });
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&trip&&mode==='film')video.pause()});
- reduced.addEventListener('change',()=>{if(trip){if(mode==='film')displayPoem();else stillClock.refresh()}if(reader.open)bookClock.refresh()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&trip&&mode==='film'){resumeOnClose=false;video.pause()}});
+ reduced.addEventListener('change',()=>{if(trip)displayPoem()});
  window.addEventListener('hashchange',navigate);localize();navigate();
 })();

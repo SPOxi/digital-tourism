@@ -116,18 +116,18 @@ nav .modes [data-lang=zh],.modes [data-lang=zh]{font:17px var(--serif)}
 .ink[data-trip=yellowstone]{--paper-light:.43}
 .ink::before{
  content:"";position:absolute;z-index:-1;inset:-116% -138%;
- background:rgb(255 254 246 / var(--paper-light));
+ background:rgb(255 254 246 / var(--paper-light));opacity:var(--light-in,1);
  mask-image:radial-gradient(ellipse closest-side,#000 18%,#000d 34%,#0005 62%,transparent 99%);
 }
 .ink[data-level=day]::before{backdrop-filter:blur(4px)}
 .ink .lines{position:relative;font-weight:400;margin:0;text-shadow:0 1px 3px #fffefa66}
-.lines span{display:block;opacity:0}
+.lines span{display:block;opacity:1}
 .brush{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:.57em;font:clamp(24px,min(3.25vw,5.4dvh),75px)/1.06 var(--serif);letter-spacing:.135em}
 .brush span{white-space:nowrap;writing-mode:vertical-rl}
 .english{font:500 clamp(15px,min(1.68vw,3dvh),44px)/1.55 var(--roman);letter-spacing:.005em}
 .ink:has(.english){top:17%;--margin:clamp(26px,5.9vw,135px)}
 .ink:has(.english)::before{inset:-139% -94%}
-.ink[data-level=interior]{top:24%}
+
 .ink[data-level=interior][data-shot="8"]{--paper-light:.42}
 .ink[data-level=interior] .english{font-size:clamp(14px,min(1.4vw,2.6dvh),40px)}
 @media(orientation:landscape){
@@ -154,7 +154,7 @@ nav .modes [data-lang=zh],.modes [data-lang=zh]{font:17px var(--serif)}
   top:max(10%,calc(env(safe-area-inset-top) + 54px));left:50%;right:auto;
   transform:translateX(-50%);max-width:93vw;
  }
- .canvas .ink[data-vertical=low]{top:auto;bottom:max(13%,calc(env(safe-area-inset-bottom) + 62px))}
+
  .ink .brush{font-size:clamp(21px,min(7.3vw,3.75dvh),48px);gap:.65em}
  .ink .english,.ink[data-level=interior] .english{font-size:clamp(14px,min(4.5vw,2.4dvh),27px);line-height:1.5;text-align:center}
  .ink::before{inset:-100% -128%}
@@ -162,12 +162,44 @@ nav .modes [data-lang=zh],.modes [data-lang=zh]{font:17px var(--serif)}
  .ink[data-trip=lake-tahoe][data-shot="0"]{top:44%;--paper-light:.59}
  .ink[data-trip=lake-tahoe]:not([data-shot="0"]){--paper-light:.13}
  .ink[data-level=interior][data-shot="8"]{--paper-light:.67}
- .canvas[data-trip=west-lake]:has(.ink:is([data-shot="0"],[data-shot="1"],[data-shot="7"])) video{object-position:17% 50%}
+
  .north{top:max(10px,env(safe-area-inset-top));right:12px}
  .south{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
  .canvas .hud>button{height:38px;width:38px}
  .canvas .modes button{height:32px;width:34px}
 }
 @media(prefers-reduced-motion:reduce){.canvas .hud{transition:none}.lines span{opacity:1!important}}
-body.proof .canvas .hud,body.proof #point{display:none!important}
+body.proof .canvas .hud,body.proof .poem-switch,body.proof #point{display:none!important}
 body.proof .lines span{opacity:1!important}
+
+/* The poem stays on the image. Only the top-left switch survives idle controls. */
+.poem-switch{
+ position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));
+ display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;
+ font:26px/1 LakeBrush,serif;color:#292925;background:rgb(255 253 244 / .64);
+ border:1px solid #fff9;box-shadow:0 1px 9px #17171712;backdrop-filter:blur(6px);
+ transition:color .25s,background .25s;
+}
+.poem-switch[aria-pressed=true]{background:#292925b8;color:#fffdf4}
+.poem-switch:hover{background:#fffdf2dd;color:#252523}
+.ink{opacity:0;transition:opacity .78s ease-in-out}
+.ink.open,body.proof .ink{opacity:1}
+.canvas[data-playback=demo] .ink{transition:none}
+.ink[data-trip=west-lake]{top:9.4%}
+.ink[data-trip=west-lake][data-level=interior]{--paper-light:.69}
+@media(orientation:landscape){
+ .ink[data-trip=west-lake][data-side=left]{left:max(76px,7.6vw)}
+ .canvas .ink .english{font-size:clamp(13px,min(1.65vw,2.95dvh),44px)}
+}
+@media(orientation:portrait){
+ .canvas .ink[data-trip=west-lake]{top:max(8.5%,calc(env(safe-area-inset-top) + 62px))}
+ .ink .english,.ink[data-level=interior] .english{font-size:min(4.45vw,2.4dvh,27px)}
+ .poem-switch{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+ .south{gap:6px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .poem-switch{top:8px;left:10px}
+ .ink[data-trip=west-lake][data-side=left]{left:66px}
+ .canvas .ink .english{font-size:min(2.2vw,3.85dvh,18px)}
+}
+@media(prefers-reduced-motion:reduce){.ink,.poem-switch{transition:none}}

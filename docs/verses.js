@@ -3,7 +3,7 @@ window.VERSES = {
     "place": "West Lake · Hangzhou",
     "title": "A Path into the Lake",
     "line": "Follow the first light under the eaves. The boat will wait for you.",
-    "note": "An imagined winter night. Tap the pine when the boat comes to rest.",
+    "note": "Tap the pine to go ashore. Open the book at top left to pause and read.",
     "action": "Tap the pine",
     "names": [
       "Across the lake",
@@ -20,56 +20,56 @@ window.VERSES = {
         "Snow hushes the hills at dusk. / The lake is a sheet of glass. / A lamp beneath the eaves, / another under water."
       ],
       [
-        10,
+        16,
         "断桥 · 保俶塔",
         "Broken Bridge · Baochu Pagoda",
         "舟回见断桥，古塔倚寒霄。欲问堤多远，烟中一线遥。",
         "We turn at Broken Bridge. / A pagoda leans into winter. / How far does the causeway run? / A thread lost in mist."
       ],
       [
-        17,
+        32,
         "集贤亭",
         "Jixian Pavilion",
         "岸柳遮亭半，舟移见画栏。波光随棹去，留得一亭寒。",
         "Willows veil the pavilion. / Painted rails slip into view. / Our oar takes the light along. / Winter stays behind."
       ],
       [
-        23,
+        48,
         "雷峰夕照",
         "Leifeng at Sunset",
         "西山吞落日，塔顶尚留金。暮色沿檐上，层层入水深。",
         "The hills swallow the sun. / Leifeng still wears gold. / Dusk climbs the eaves. / Each tier sinks deeper."
       ],
       [
-        28,
+        64,
         "三潭印月",
         "Three Pools Mirroring the Moon",
         "天边惟一月，潭上几重光？一桨分波去，银痕十里长。",
         "One moon above the lake. / How many shine below? / A single stroke of the oar / draws out miles of silver."
       ],
       [
-        34,
+        80,
         "湖心树 · 泊舟",
         "At Anchor by the Pine",
         "一树立湖心，舟停暮色深。风从何处起？先动两三针。",
         "A pine stands midlake. / We stop. The dusk deepens. / Where does wind begin? / Two needles stir, then three."
       ],
       [
-        40,
+        96,
         "靠岸",
         "Coming Ashore",
         "指下微波起，遥钟渡水来。松阴徐让路，一径向人开。",
         "A ripple at your fingertip. / A bell crosses the water. / The pine shade parts. / A path opens before us."
       ],
       [
-        47,
+        112,
         "长廊",
         "The Covered Walk",
         "长廊灯影瘦，步步有回声。试向灯前立，微澜拍岸轻。",
         "A slender thread of light. / Footsteps ring on wood. / Stop beneath the lamp. / Small waves tap the shore."
       ],
       [
-        55,
+        128,
         "暖厅 · 窗前",
         "The Round Window",
         "暖阁茶烟细，圆窗水一湾。来时湖上塔，今在两杯间。",
