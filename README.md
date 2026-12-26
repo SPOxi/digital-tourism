@@ -2,7 +2,9 @@
 
 [展站首页](https://spoxi.github.io/digital-tourism/)　[English](https://spoxi.github.io/digital-tourism/?lang=en)　[中文](https://spoxi.github.io/digital-tourism/?lang=zh)　[双语分镜.md](双语分镜.md)
 
-Watch the light come on at West Lake, walk a boardwalk in Yellowstone, or stop above Lake Tahoe. Choose **EN** for a horizontal English poem, or **中** for Chinese brush lettering. Lines appear one at a time, keeping the earlier lines in view. Tap the image to reveal the controls. The book icon pauses the film and opens a sequence of illustrated poems. Use the arrows to turn the page.
+[西湖慢游 · 点诗](https://spoxi.github.io/digital-tourism/?lang=zh#trip/west-lake)　[西湖自动演示](https://spoxi.github.io/digital-tourism/?lang=zh&mode=film#trip/west-lake)　[Interactive](https://spoxi.github.io/digital-tourism/?lang=en#trip/west-lake)　[Watch the film](https://spoxi.github.io/digital-tourism/?lang=en&mode=film#trip/west-lake)
+
+Watch the light come on at West Lake, walk a boardwalk in Yellowstone, or stop above Lake Tahoe. Open the book at top left to read a whole poem on the scene. Close it to resume your journey. At West Lake, tap the pine to go ashore. For a continuous 2 min 24 s screening with timed poetry, select the filmstrip. The lower book opens all fifteen views.
 
 To add a destination, use Node.js 20 or later and the commands below. Edit the new route’s names, artwork, focus point and translation, then run `node tools/build.cjs` and `node tools/test.cjs`. Open `docs/index.html` offline or publish the contents of `docs` as a static site.
 
@@ -10,7 +12,7 @@ To add a destination, use Node.js 20 or later and the commands below. Edit the n
 
 | 作品 | 形式 | 交互 |
 | --- | --- | --- |
-| [杭州西湖 · 一径入湖心](docs/index.html#trip/west-lake) | 64 秒成片，按打开时的屏幕方向选用横版或竖版 | 船在 38.2 秒停住，点树后接第 40 秒的靠岸镜头。可开原声、回到树前或重游 |
+| [杭州西湖 · 一径入湖心](docs/index.html#trip/west-lake) | 2 分 24 秒，随屏幕方向切换横版或竖版 | 互动版在第 94 秒停泊，点树接第 96 秒的靠岸镜头。演示版自动入廊 |
 | [黄石国家公园 · 地热之息](docs/index.html#trip/yellowstone) | 三幅原创场景插画 | 从松林远望，点栈道上的木牌，再隔着水汽回看林线 |
 | [太浩湖雪场 · 雪线之下](docs/index.html#trip/lake-tahoe) | 三幅原创场景插画 | 缆椅越过雪林，点雪杖，停在能望见湖的林隙 |
 
@@ -18,13 +20,15 @@ To add a destination, use Node.js 20 or later and the commands below. Edit the n
 
 ## 一景一绝
 
-默认显示中文，按「EN」切换为英文。西湖九景、黄石三景、太浩湖三景各有中文五言和英文四行，分版显示。画面铺满屏幕，每次添一句，四句全部出现后留在原景。横屏沿左侧或右侧留白排列，竖屏居中。轻触画面可唤出按钮。按书本图标暂停影片，左右翻阅配图诗卷，退出后可继续播放。影片原有的片名与两处唐诗题字保留在片源中，出处见[双语分镜.md](双语分镜.md)。
+三站共十五景。默认中文，按「EN」切换英文。中文书法竖排右起，英文用无衬线体横排。每次只显示一种语言。
+
+- **互动**　先看景。点左上角的「诗」读整首，英文版用书本图标。播放中的影片会暂停，再点收起并续播。手动暂停或已停在树前时，收起诗仍停在原处。每次换景先收诗。
+- **演示**　西湖下方的胶片按钮可从头播放九幕，穿过湖心树时连续放映。每幕 16 秒，第 0、3、6、9 秒依次起句，每句用 3 秒淡入。四句留到第 14.4 秒，再用 1.6 秒淡出。点下方的圆点图标切回互动。
+- **诗卷**　下方的书本打开配图诗卷，左右翻阅。左上角仍能收放整首诗。按 Esc 退出诗卷。
 
 ### 编排和时间
 
-- 在 `docs/tour.js` 的 `placement` 调整各景的左右落点。在 `docs/site.css` 中调整竖屏位置、墨色、局部渐变和分站调色。中文竖排右起，英文使用无衬线体横排。画面上的文字不拦截点击。
-- `timing` 从每段的起止秒数计算四句的淡入进度，遇到互动停船时，以停船点作为该段终点。时间由影片的 `currentTime` 决定，暂停、续播和回看时同步。静态分镜从进入该景起计，四句分别在 0.12、1.24、2.36、3.48 秒开始淡入，4.12 秒后可读全诗，随后等候观众操作。
-- 选择系统的减少动态效果时，直接显示全诗。旧的 `?lang=both` 链接进入中文版。站点入口的 `?lang=en` 与 `?lang=zh` 可和 `#trip/yellowstone` 等目的地链接组合使用。
+在 `docs/tour.js` 的 `placement` 选择左右留白，`project` 按播放器时间同步逐句显隐。片长和停泊点在 `routes/west-lake.json`，诗句和起点在 `docs/verses.js`。在 `docs/site.css` 调整墨色、局部柔光和取景。横屏题在偏左或偏右的上方，竖屏居中。系统开启减少动态效果时，演示片等候手动播放，题诗直接显示全首。
 
 中文书法使用随站附带的 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng)，请保留[字体授权文件](docs/OFL.txt)。
 
