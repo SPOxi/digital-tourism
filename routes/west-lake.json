@@ -6,7 +6,7 @@
   "title": "一径入湖心",
   "label": "互动影片",
   "line": "从亭前的一盏灯出发，等舟停在湖心。",
-  "note": "一段冬夜构景。先看断桥与山影，船泊稳后，点一点小树。",
+  "note": "船泊湖心，点树靠岸。随时点左上角的「诗」停下来读。",
   "cover": "lake-moon.jpg",
   "tall": "lake-tall.jpg",
   "shots": [
@@ -36,9 +36,9 @@
   "video": {
     "wide": "lake.mp4",
     "tall": "lake-tall.mp4",
-    "pause": 38.2,
-    "resume": 40,
-    "duration": 64
+    "pause": 94,
+    "resume": 96,
+    "duration": 144
   },
   "description": "杭州西湖的冬夜，雷峰塔与三座石塔倒映在水面。"
 }
