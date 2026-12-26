@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#112d3b">
-<meta name="description" content="FUN.INST 数字旅游。沿西湖的灯影去往湖心，跟随黄石的热雾与太浩湖的雪线，走进三段风景。">
-<title>FUN.INST · 数字旅游</title>
+<meta name="description" content="FUN.INST 数字旅游。沿西湖的灯影去往湖心，跟随黄石的热雾与太浩湖的雪线，走进三段风景。 A bilingual journey through West Lake, Yellowstone and Lake Tahoe, with a poem for every view.">
+<title>FUN.INST · 数字旅游 · Digital Journeys</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css">
-<script src="journeys.js" defer></script><script src="tour.js" defer></script>
+<link rel="stylesheet" href="site.css?v=2">
+<script src="journeys.js" defer></script><script src="verses.js?v=2" defer></script><script src="tour.js?v=2" defer></script>
 </head>
 <body>
 <header id="home">
  <div class="vast"><picture><source id="mobileCover" media="(orientation: portrait)" srcset="media/lake-tall.jpg"><img id="landscape" alt="" src="media/lake-moon.jpg" fetchpriority="high"></picture></div>
- <nav><a href="#home" class="brand"><img src="mark.svg" alt="">FUN.INST</a><span class="vertical"></span><span class="caption">数字旅游</span><a href="#journeys" class="directory">目的地 <span aria-hidden="true">↓</span></a><button id="info">关于</button></nav>
+ <nav><a href="#home" class="brand"><img src="mark.svg" alt="">FUN.INST</a><span class="vertical"></span><span class="caption"></span><a href="#journeys" class="directory"></a><button id="read"></button><button id="info"></button><div class="modes"></div></nav>
  <div class="front">
   <div class="eyebrow"><span id="geo"></span><i></i><span id="place"></span></div>
-  <h1 id="headline"></h1><p id="deck"></p>
+  <h1 id="headline"></h1><p id="enTitle" lang="en"></p><p id="deck"></p>
   <a class="go" id="begin" href="#trip/west-lake">开始漫游 <span aria-hidden="true">↗</span></a>
  </div>
  <div class="paging"><button id="prev" aria-label="上一个目的地">←</button><span id="counter"></span><button id="next" aria-label="下一个目的地">→</button></div>
@@ -26,17 +26,18 @@
  <div id="shelf"></div>
 </main>
 <footer><span>FUN.INST　 /　 数字旅游</span><a href="#home">回到页首 ↑</a></footer>
-<dialog id="about"><form method="dialog"><button aria-label="关闭">×</button></form>
- <small>FUN.INST　 /　 数字旅游</small><h2>从远处，看回来的路</h2>
- <p>在西湖，船会等你。点树之前，你可以一直留在水上。上岸以后，再从窗子里找一找来时的山。</p>
- <p>这本旅行手记收录一部有声互动影片和可逐幅翻看的分镜。它们以真实地点为灵感，取景、时间和空间经过艺术处理。实际出行请参考所在地的最新指引。</p>
- <p>用左右键在远景和停留点之间切换。看到光圈时，点一下再往前走。按 Esc 返回目录。</p>
-</dialog>
+<dialog id="about"><form method="dialog"><button aria-label="Close">×</button></form><div id="intro"></div></dialog>
+<dialog id="reader" aria-labelledby="poemTitle"><div class="top"><strong id="poemTitle"></strong><div class="modes"></div><button id="shut" aria-label="Close">×</button></div>
+<div id="leaves"></div></dialog>
 <dialog id="viewer" aria-labelledby="vtitle">
- <div class="bar"><button id="leave">←　目的地</button><b id="vtitle"></b><button id="sound" hidden>开启声音</button><span id="format"></span></div>
+ <div class="bar"><button id="leave"></button><b id="vtitle"></b><div class="modes"></div><button id="sound" hidden></button><span id="format"></span></div>
+ <div id="spread">
  <div id="stage">
   <div id="frame"><img id="plate" alt=""><video playsinline muted preload="metadata" id="film" hidden></video>
+  <div id="quote" lang="en" hidden></div>
   <button id="point" hidden><span class="bull"></span><strong></strong></button></div>
+ </div>
+ <aside id="paper"><div id="verse"></div><button id="reread"></button></aside>
  </div>
  <div id="console">
   <div class="text"><span id="sequence"></span><h2 id="shot"></h2><p id="voice" aria-live="polite"></p></div>
@@ -44,5 +45,5 @@
  </div>
  <div id="filmLine" hidden><span></span></div>
 </dialog>
-<noscript>请开启 JavaScript 查看分镜，或直接播放<a href="media/lake.mp4">西湖横屏影片</a>。</noscript>
+<noscript>请开启 JavaScript 查看分镜，或直接播放<a href="media/lake.mp4">西湖横屏影片 · West Lake film</a>。</noscript>
 </body></html>
