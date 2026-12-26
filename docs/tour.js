@@ -3,14 +3,14 @@
  const $=id=>document.getElementById(id);
  const list=window.JOURNEYS, num=k=>String(k).padStart(2,'0');
  const video=$('film'),viewer=$('viewer'),img=$('plate'),stage=$('stage'),frame=$('frame');
- const point=$('point'),line=$('filmLine');
+ const point=$('point');
  let active=0,trip=null,scene=0,mode='still',tall=false,done=false,tick=0,epoch=0,origin=null;
  const src=file=>'media/'+file;
  const stateText=(key,txt)=>{$(key).textContent=txt};
-let language='both',verseKey='';
+ let language='zh',verseKey='';
  const query=new URLSearchParams(location.search).get('lang');
- if(['zh','en','both'].includes(query))language=query;
- const both=(zh,en)=>language==='zh'?zh:language==='en'?en:zh+' · '+en;
+ if(['zh','en'].includes(query))language=query;
+ const both=(zh,en)=>language==='en'?en:zh;
  const enMode=()=>language==='en';
  const homeTitle=()=>'FUN.INST · '+both('数字旅游','Digital Journeys');
  const keyOf=t=>window.VERSES[t.id]||t.translation||{place:t.english,title:t.english,action:'Explore',names:['Arrival','Pause','Looking back'],alt:t.english,line:'A journey in three views.',note:'Storyboard study.',poems:[]};
@@ -20,18 +20,18 @@ let language='both',verseKey='';
  }
  function pair(el,zh,en){
    el.replaceChildren();
-   if(language!=='en'){const a=make('span',zh,'cn');a.lang='zh-CN';el.append(a)}
-   if(language!=='zh'){const b=make('span',en,'en');b.lang='en';el.append(b)}
+   if(!enMode()){const a=make('span',zh,'cn');a.lang='zh-CN';el.append(a)}
+   if(enMode()){const b=make('span',en,'en');b.lang='en';el.append(b)}
  }
  function showFront(i){
    active=(i+list.length)%list.length;
    const t=list[active],v=keyOf(t);
    $('mobileCover').srcset=src(t.tall||t.cover);
    $('landscape').src=src(t.cover);$('landscape').alt=both(t.description,v.alt);
-   stateText('headline',enMode()?v.title:t.title);stateText('enTitle',language==='both'?v.title:'');
+   stateText('headline',enMode()?v.title:t.title);
    pair($('deck'),t.line,v.line);
-   stateText('geo',enMode()?v.place:language==='zh'?'':t.english);stateText('place',enMode()?'':t.place);
-   $('geo').hidden=language==='zh';document.querySelector('.eyebrow i').hidden=language!=='both';
+   stateText('geo',enMode()?v.place:'');stateText('place',enMode()?'':t.place);
+   $('geo').hidden=language==='zh';document.querySelector('.eyebrow i').hidden=true;
    stateText('counter',num(active+1)+' / '+num(list.length));
    $('begin').href='#trip/'+t.id;
  }
@@ -49,50 +49,138 @@ let language='both',verseKey='';
     const note=make('p');pair(note,t.note,v.note);link.append(photo,info,h,note);$('shelf').append(link);
    }
  }
- function poemBlock(t,n){
-   const v=keyOf(t),poem=v.poems[n],block=make('article',null,'stanza');
-   if(!poem)return block;
-   const [time,cn,en,zhp,enp]=poem;
-   const header=make('div',null,'verseHead');
-   header.append(make('small',num(n+1)+' / '+num(v.poems.length)+(t.video?'　00:'+num(time):'')));
-   const title=make('h3');pair(title,cn,en);header.append(title);block.append(header);
-   const lines=make('div',null,'lines');
-   if(language!=='en'){
-     let a=make('p',null,'brush');a.lang='zh-CN';
-     for(const row of zhp.match(/[^，。？！]+[，。？！]/gu))a.append(make('span',row));
-     lines.append(a)
+// None of the display strings double as controls or captions on the painting.
+ const icons={
+   close:'M5 5l14 14M5 19L19 5',next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',
+   play:'M7 4l12 8-12 8Z',pause:'M8 5v14M16 5v14',
+   again:'M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6',
+   read:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+   mute:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m-5 0l5-5',
+   sound:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m2-9q6 6 0 12',
+   tap:'M5 12a7 7 0 1 1 14 0 7 7 0 1 1-14 0m5 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0'
+ };
+ function control(id,icon,zh,en){
+   const b=$(id),label=both(zh,en);
+   b.setAttribute('aria-label',label);b.title=label;
+   if(b.dataset.icon!==icon){
+     b.dataset.icon=icon;
+     b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[icon]+'"/></svg>';
    }
-   if(language!=='zh'){
-     let b=make('p',null,'english');b.lang='en';
-     for(const row of enp.split(' / '))b.append(make('span',row));
-     lines.append(b)
-   }
-   block.append(lines);return block;
  }
- function book(){
-   const leaves=$('leaves');leaves.replaceChildren();
-   for(const t of list){
-    const v=keyOf(t);if(!v.poems.length)continue;
-    const section=make('section'),title=make('h2');pair(title,t.title,v.title);
-    section.dataset.trip=t.id;section.append(title);
-    const cols=make('div',null,'sheets');
-    for(let j=0;j<v.poems.length;j++){const part=poemBlock(t,j);part.id='leaf-'+t.id+'-'+j;cols.append(part)}
-    section.append(cols);leaves.append(section);
+ // A wash is local to the ink. Shot data chooses a free margin, never the focus point.
+ const placement={
+  'west-lake': ['right','right','left','right','right','left','left','right','left'],
+  'yellowstone':['right','left','right'],
+  'lake-tahoe':['right','left','right']
+ };
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const seven={start:0,step:1.12,fade:.64,delay:.12};
+ function timing(t,n){
+   const v=t.video,p=keyOf(t).poems;
+   if(!v)return seven;
+   const start=p[n][0],end=p[n+1]?.[0]??v.duration;
+   const length=Math.max(.1,(start<v.pause&&end>v.pause?v.pause:end)-start);
+   return {start,step:length*.16,fade:Math.min(.85,length*.092),delay:Math.min(.18,length*.02)};
+ }
+ function ink(el,t,n){
+   const poem=keyOf(t).poems[n];
+   el.hidden=!poem;
+   if(!poem){el.replaceChildren();return}
+   const [at,cn,en,zhp,enp]=poem;
+   el.dataset.side=placement[t.id]?.[n]||'right';
+   el.dataset.trip=t.id;el.dataset.shot=n;
+   el.dataset.level=t.id==='west-lake'?n===0?'snow':n>=7?'interior':'night':'day';
+   el.dataset.vertical=t.id==='west-lake'&&[0,1,2,3,7].includes(n)?'low':'high';
+   el.setAttribute('aria-label',both(cn+'。'+zhp,en+'. '+enp.replaceAll(' / ',' ')));
+   const lines=make('p',null,'lines '+(enMode()?'english':'brush'));
+   lines.lang=enMode()?'en':'zh-CN';
+   const rows=enMode()?enp.split(' / '):zhp.split(/[，。？！]/u).filter(Boolean);
+   for(const row of rows)lines.append(make('span',row));
+   el.replaceChildren(lines);
+ }
+ function reveal(el,t,time){
+   const rows=el.firstElementChild?.children;
+   if(!rows)return;
+   for(let i=0;i<rows.length;i++){
+     let x=reduced.matches?1:Math.min(1,Math.max(0,(time-t.start-t.delay-t.step*i)/t.fade));
+     const opacity=String(Math.round(x*x*(3-2*x)*1000)/1000);
+     if(rows[i].style.opacity!==opacity)rows[i].style.opacity=opacity;
    }
-   const info=make('p',null,'credits');
-   pair(info,'本卷中文五言与英文四行诗均为本作新写。原片另题唐代白居易、张祜诗句，出处见「关于」。','The Chinese quatrains and English companion poems were written for this collection. The film also quotes Bai Juyi and Zhang Hu. See About for credits.');
-   leaves.append(info);
+ }
+ // Film uses the decoder clock. Stills use one short animation only on entry.
+ function onPaper(el){
+   let clock=0,raf=0;
+   function paint(now){
+    const time=(now-clock)/1000;
+    reveal(el,seven,time);
+    if(time<4.3&&!reduced.matches)raf=requestAnimationFrame(paint);
+   }
+   return {
+    start(){cancelAnimationFrame(raf);clock=performance.now();paint(clock)},
+    refresh(){cancelAnimationFrame(raf);paint(performance.now())},
+    stop(){cancelAnimationFrame(raf)}
+   }
+ }
+ const stillClock=onPaper($('verse')),bookClock=onPaper($('leafPoem'));
+ const pages=list.flatMap(t=>keyOf(t).poems.map((p,n)=>({t,n})));
+ const reader=$('reader'),leafVideo=$('leafVideo'),leafImage=$('leafImage');
+ let leaf=0,reading=0;
+ function newPage(change=0,refresh=false){
+  leaf=(leaf+change+pages.length)%pages.length;
+  const {t,n}=pages[leaf],v=keyOf(t),poem=v.poems[n];
+  reader.setAttribute('aria-label',both(poem[1],poem[2]));
+  ink($('leafPoem'),t,n);
+  control('shut','close','关闭诗卷','Close poems');
+  control('before','prev','上一首','Previous poem');control('after','next','下一首','Next poem');
+  if(refresh){bookClock.refresh();return}
+  const seq=++reading;
+  const index=t.video?(t.id==='west-lake'?(n<5?0:n===5?1:2):Math.round(n*2/(v.poems.length-1))):n;
+  leafImage.src=src(t.shots[index]);leafImage.alt=both(t.captions[index],v.views?.[index]||v.alt);
+  leafImage.hidden=false;leafVideo.hidden=true;
+  reader.dataset.trip=t.id;
+  leafVideo.onseeked=leafVideo.onloadedmetadata=leafVideo.onerror=null;
+  if(t.video){
+    const file=src(innerHeight>innerWidth?t.video.tall:t.video.wide);
+    const times=[3.5,12.5,20,25.5,30.5,38.2,42.5,49,60.5];
+    const at=t.id==='west-lake'?times[n]:Math.min(t.video.duration-.2,poem[0]+.5);
+    function ready(){
+     if(seq!==reading||!reader.open)return;
+     leafVideo.hidden=false;leafImage.hidden=true;
+    }
+    leafVideo.onseeked=ready;
+    const seek=()=>{if(seq===reading){if(Math.abs(leafVideo.currentTime-at)<.001&&leafVideo.readyState>=2)ready();else leafVideo.currentTime=at}};
+    if(leafVideo.getAttribute('src')!==file){
+      leafVideo.onloadedmetadata=seek;leafVideo.src=file;leafVideo.load();
+    }else if(leafVideo.readyState>=1)seek();
+    else leafVideo.onloadedmetadata=seek;
+  }
+  bookClock.start();wake(reader);
  }
  function openBook(){
    if(trip)video.pause();
-   $('reader').showModal();$('reader').scrollTop=0;
-   const el=trip&&$('leaf-'+trip.id+'-'+currentIndex());
-   if(el)el.scrollIntoView({block:'center',behavior:'instant'});
+   leaf=trip?Math.max(0,pages.findIndex(p=>p.t===trip&&p.n===currentIndex())):0;
+   reader.showModal();newPage();
  }
- $('shut').onclick=()=>$('reader').close();$('read').onclick=openBook;$('reread').onclick=openBook;
+ reader.onclose=()=>{
+   ++reading;bookClock.stop();leafVideo.onseeked=leafVideo.onloadedmetadata=null;
+   leafVideo.removeAttribute('src');leafVideo.load();
+   if(trip)wake(viewer);
+ };
+ $('shut').onclick=()=>reader.close();$('read').onclick=openBook;$('reread').onclick=openBook;
+ $('before').onclick=()=>newPage(-1);$('after').onclick=()=>newPage(1);
+ const timers=new WeakMap();
+ function wake(canvas){
+   clearTimeout(timers.get(canvas));canvas.classList.remove('quiet');
+   timers.set(canvas,setTimeout(()=>canvas.classList.add('quiet'),2800));
+ }
+ for(const canvas of [reader,viewer]){
+  for(const event of ['pointerdown','pointermove','keydown'])canvas.addEventListener(event,()=>wake(canvas),{passive:true});
+  canvas.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))wake(canvas)});
+ }
+
  for(const wrap of document.querySelectorAll('.modes')){
    wrap.setAttribute('role','group');wrap.setAttribute('aria-label','语言 / Language');
-   for(const [code,text,label] of [['zh','中','中文'],['both','双','双语 · Both'],['en','EN','English']]){
+   for(const [code,text,label] of [['zh','中','中文'],['en','EN','English']]){
     const button=make('button',text);button.dataset.lang=code;button.title=label;button.setAttribute('aria-label',label);
     button.onclick=()=>{
      language=code;
@@ -114,79 +202,86 @@ let language='both',verseKey='';
   pair(document.querySelector('.catalog h2'),'选择一段旅程','Choose a journey');
   pair(document.querySelector('footer span'),'FUN.INST  数字旅游','Digital Journeys');
   pair(document.querySelector('footer a'),'回到页首 ↑','Back to top ↑');
-  pair(document.querySelector('#reader strong'),'山水诗卷','Collected Poems');
+
   const intro=$('intro');intro.replaceChildren(make('small','FUN.INST'));
   for(const [i,row] of [
    ['从远处，看回来的路','A View of the Way Back'],
    ['在西湖，船会等你。点树之前，你可以一直留在水上。上岸以后，再从窗子里找一找来时的山。','On West Lake the boat waits for you. Tap the pine to go ashore. Find the same hills in the round window.'],
    ['西湖是有声互动影片，黄石与太浩湖为艺术构景的分镜。实际出行请参考当地指引。','West Lake is an interactive film with sound. Yellowstone and Lake Tahoe are illustrated studies. Follow local guidance when travelling.'],
-   ['左右键切换远景和停留点。点光圈进入近景。打开诗卷，影片会暂停。按 Esc 返回。','Use the arrow keys to reach a pause. Tap the circle to go closer. Opening the poems pauses the film. Press Esc to return.'],
-   ['原片题字取自唐代白居易《西湖晚归，回望孤山寺，赠诸客》与张祜《题杭州孤山寺》。旁页双诗为新作。中文题诗用马善政毛笔字体。','The film quotes Tang poets Bai Juyi and Zhang Hu on Solitary Hill. The companion poems are original. Calligraphy is set in Ma Shan Zheng.']
+   ['轻触画面唤出按钮。点光圈进入近景。打开诗卷暂停影片，按左右键逐画读诗，按 Esc 返回。','Tap the view for controls. Tap the ring to move closer. Open Poems to pause the film, then use the arrows to turn each page. Press Esc to return.'],
+   ['原片题字取自唐代白居易《西湖晚归，回望孤山寺，赠诸客》与张祜《题杭州孤山寺》。逐句浮现的中英文诗均为新作。中文题诗用马善政毛笔字体。','The film quotes Tang poets Bai Juyi and Zhang Hu on Solitary Hill. The companion poems are original. Calligraphy is set in Ma Shan Zheng.']
   ].entries()){let e=make(i?'p':'h2');pair(e,...row);intro.append(e)}
   const license=make('a','Ma Shan Zheng · SIL OFL 1.1');license.href='OFL.txt';license.target='_blank';license.rel='noopener';intro.append(license);
-  stateText('total',num(list.length));showFront(active);cards();book();verseKey='';if(trip)present();
+  stateText('total',num(list.length));showFront(active);cards();if(trip)present();if(reader.open)newPage(0,true);
  }
  $('prev').onclick=()=>showFront(active-1);$('next').onclick=()=>showFront(active+1);
  $('info').onclick=()=>$('about').showModal();
- function size(){
-  if(!trip)return;
-  const w=stage.clientWidth,h=stage.clientHeight,ratio=tall?9/16:16/9;
-  let wide=Math.min(w,h*ratio);
-  // Portrait drawings retain the centre of the board, with the focus in image coordinates.
-  if(mode==='still'&&w<h)wide=Math.min(h*ratio,w*1.87);
-  frame.style.width=wide+'px';frame.style.height=wide/ratio+'px';
-  const [x,y]=(tall&&trip.tallFocus)||trip.focus;
-  const shift=Math.max(0,wide-w)/2;
-  const offset=Math.max(-shift,Math.min(shift,(50-x)*wide/100));
-  frame.style.left='calc(50% + '+offset+'px)';
-  point.style.left=x+'%';point.style.top=y+'%';
+function size(){
+   if(!trip)return;
+   const [x,y]=(tall&&trip.tallFocus)||trip.focus;
+   frame.style.setProperty('--x',x+'%');frame.style.setProperty('--y',y+'%');
  }
- new ResizeObserver(size).observe(stage);
-function currentIndex(){
+ const portrait=matchMedia('(orientation: portrait)');
+ portrait.addEventListener('change',()=>{
+  if(trip&&mode==='film'&&tall!==portrait.matches){
+    const at=video.currentTime,resume=!video.paused;
+    tall=portrait.matches;video.pause();
+    video.poster=src(tall&&trip.tall?trip.tall:trip.cover);
+    video.src=src(tall?trip.video.tall:trip.video.wide);
+    video.currentTime=done?Math.max(0,trip.video.duration-3.5):at;
+    if(resume&&!reader.open)tryPlay();present();
+  }
+  if(reader.open)newPage();
+ });
+ function currentIndex(){
   const poems=keyOf(trip).poems;
   if(mode==='film')return Math.max(0,poems.findLastIndex(v=>v[0]<=video.currentTime+.001));
   if(trip.video)return trip.id==='west-lake'?[4,5,8][scene]:[0,Math.floor(poems.length/2),poems.length-1][scene];
   return scene
  }
+ let currentTiming=seven;
  function displayPoem(){
-  const v=keyOf(trip),n=currentIndex(),key=trip.id+'-'+n+'-'+language;
+  const n=currentIndex(),key=trip.id+'/'+mode+'/'+n+'/'+language;
   if(key!==verseKey){
-   verseKey=key;$('verse').replaceChildren(poemBlock(trip,n));$('paper').hidden=!v.poems.length;
-   $('spread').classList.toggle('single',!v.poems.length);
+    const relabel=verseKey.slice(0,verseKey.lastIndexOf('/'))===key.slice(0,key.lastIndexOf('/'));
+    verseKey=key;ink($('verse'),trip,n);
+    if(mode==='film')currentTiming=timing(trip,n);
+    else if(relabel)stillClock.refresh();else stillClock.start();
   }
-  const t=video.currentTime;
-  const quote=trip.id!=='west-lake'||mode!=='film'||language==='zh'?'':t>.4&&t<6.6?'Listening to Snow · West Lake':t>10.6&&t<16.3?'Mist and ripples sway the blue of heaven. — Bai Juyi':t>44.9&&t<51.4?'A path into the heart of the lake. — Zhang Hu':'';
-  if($('quote').textContent!==quote){stateText('quote',quote);$('quote').hidden=!quote}
+  if(mode==='film')reveal($('verse'),currentTiming,video.currentTime);
  }
  function present(){
   if(!trip)return;
   const movie=mode==='film',v=keyOf(trip);
   document.title=both(trip.title,v.title)+' · FUN.INST';
-  pair($('vtitle'),trip.title,v.title);pair($('leave'),'← 目的地','← Journeys');
-  stateText('sequence',num(scene+1)+' / 03');pair($('shot'),trip.names[scene],v.names[scene]);
-  stateText('voice','');$('voice').hidden=false;
-  point.hidden=scene!==1;pair(point.querySelector('strong'),trip.action,v.action);
-  $('back').hidden=scene===0;$('again').hidden=scene===0&&!movie;
-  pair($('back'),...(scene===2?['回到停留点','Back to the pause']:['回到远景','First view']));
-  pair($('again'),'重游','Restart');pair($('reread'),'展卷读诗','Read poems');
-  $('format').hidden=movie;pair($('format'),trip.label,'Storyboard');
-  $('sound').hidden=!movie;line.hidden=!movie;
-  pair($('sound'),...(video.muted?['开启声音','Sound on']:['静音','Mute']));$('sound').setAttribute('aria-pressed',String(!video.muted));
+  viewer.dataset.trip=trip.id;
+  viewer.setAttribute('aria-label',both(trip.title,v.title));
+  control('leave','close','回到目的地','Back to journeys');control('reread','read','逐景读诗','Read poems');
+  control('again','again','重游','Restart');
+  control('back','prev',scene===2?'回到停留点':'回到远景',scene===2?'Back to the pause':'First view');
+  control('sound',video.muted?'mute':'sound',video.muted?'开启声音':'静音',video.muted?'Sound on':'Mute');
+  $('sound').setAttribute('aria-pressed',String(!video.muted));
+  $('sound').hidden=!movie;$('back').hidden=scene===0;$('again').hidden=scene===0||done;
+  point.hidden=scene!==1;point.setAttribute('aria-label',both(trip.action,v.action));point.title=both(trip.action,v.action);
   const closingStill=done&&!tall;
   img.hidden=movie&&!closingStill;video.hidden=!movie||closingStill;
   video.setAttribute('aria-label',both(trip.title,v.title));
-  if(!movie||closingStill){img.src=src(trip.shots[scene]);img.alt=both(trip.names[scene]+'。'+trip.captions[scene],v.names[scene]+'. '+(v.views?.[scene]||v.alt))}
-  displayPoem();refreshAction();size();
+  if(!movie||closingStill){
+    const file=src(trip.shots[scene]);if(img.getAttribute('src')!==file)img.src=file;
+    img.alt=both(trip.captions[scene],v.views?.[scene]||v.alt);
+  }
+  displayPoem();refreshAction();size();wake(viewer);
  }
  function refreshAction(){
   if(!trip)return;
   const v=keyOf(trip);
   let label;
-  if(scene===1)label=[trip.action,v.action];
-  else if(mode==='film')label=done?['重看全片','Replay']:video.paused?['继续播放','Play']:['暂停','Pause'];
-  else label=scene===0?['前往'+trip.names[1],'Continue']:['回到目录','All journeys'];
-  pair($('action'),...label);
+  if(scene===1)label=['tap',trip.action,v.action];
+  else if(mode==='film')label=done?['again','重看全片','Replay']:video.paused?['play','继续播放','Play']:['pause','暂停','Pause'];
+  else label=scene===0?['next','前往'+trip.names[1],'Continue']:['close','回到目录','All journeys'];
+  control('action',...label);
  }
+
  function tryPlay(){
   const current=epoch;
   video.play().catch(e=>{
@@ -214,22 +309,21 @@ function currentIndex(){
  function update(){
   if(!trip||mode!=='film')return;
   displayPoem();
-  line.firstElementChild.style.transform='scaleX('+Math.min(1,video.currentTime/trip.video.duration)+')';
   if(scene===0&&video.currentTime>=trip.video.pause){
    gotoScene(1);
   }
  }
  function loop(){update();if(mode==='film'&&!video.paused)tick=requestAnimationFrame(loop)}
- video.ontimeupdate=update;
+ video.ontimeupdate=()=>{if(video.paused||!tick)update()};video.onseeked=update;
  video.onplay=()=>{cancelAnimationFrame(tick);refreshAction();loop()};
- video.onpause=()=>{cancelAnimationFrame(tick);refreshAction()};
+ video.onpause=()=>{cancelAnimationFrame(tick);tick=0;refreshAction();update()};
  video.onended=()=>{if(scene===2){done=true;if(tall)video.currentTime=Math.max(trip.video.resume,trip.video.duration-3.5);present()}};
  video.onerror=()=>{
   if(!trip||mode!=='film'||!video.getAttribute('src'))return;
   mode='still';tall=false;present();stateText('voice',both('影片未能加载，改看静帧。','Video unavailable. Showing stills.'));
  };
  function clean(){
-  epoch++;cancelAnimationFrame(tick);trip=null;mode='still';video.pause();
+  epoch++;cancelAnimationFrame(tick);stillClock.stop();verseKey='';trip=null;mode='still';video.pause();
   video.removeAttribute('src');video.load();img.removeAttribute('src');document.title=homeTitle();
  }
  function navigate(){
@@ -238,15 +332,15 @@ function currentIndex(){
    if(viewer.open){viewer.close();clean();if(origin?.isConnected)origin.focus({preventScroll:true})}
    return;
   }
+  if(reader.open)reader.close();
   if(item===trip)return;
   if(trip)clean();
   if(!viewer.open){window.scrollTo({top:scrollY,behavior:'instant'});origin=document.activeElement;viewer.showModal()}
-  trip=item;scene=0;done=false;
+  trip=item;scene=0;done=false;stateText('voice','');
   mode=item.video?'film':'still';tall=mode==='film'&&innerHeight>innerWidth;
 
   if(mode==='film'){
    video.muted=true;video.poster=src(tall&&item.tall?item.tall:item.cover);
-   line.firstElementChild.style.transform='scaleX(0)';
    video.src=src(tall?item.video.tall:item.video.wide);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tryPlay();
   }
@@ -262,11 +356,17 @@ function currentIndex(){
  $('action').onclick=advance;point.onclick=()=>{if(scene===1){advance();$('action').focus({preventScroll:true})}};
  $('again').onclick=()=>gotoScene(0);$('back').onclick=()=>gotoScene(Math.max(0,scene-1));
  document.addEventListener('keydown',e=>{
-  if($('reader').open||!trip||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(reader.open){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();newPage(e.key==='ArrowRight'?1:-1)}
+    return;
+  }
+  if(!trip)return;
   if(e.key==='ArrowLeft'&&scene>0){e.preventDefault();gotoScene(scene-1)}
   if(e.key==='ArrowRight'&&scene===0){e.preventDefault();gotoScene(1)}
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();advance()}
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&trip&&mode==='film')video.pause()});
+ reduced.addEventListener('change',()=>{if(trip){if(mode==='film')displayPoem();else stillClock.refresh()}if(reader.open)bookClock.refresh()});
  window.addEventListener('hashchange',navigate);localize();navigate();
 })();
