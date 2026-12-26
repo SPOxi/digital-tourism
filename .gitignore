@@ -1,0 +1,12 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.env*
+*.zip
+*.code-workspace
+**/private/
+**/backup/
+*.pem
+*.key

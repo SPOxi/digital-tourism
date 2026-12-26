@@ -1,0 +1,14 @@
+{
+  "name": "digital-tourism",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FUN.INST · 数字旅游",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "new": "node tools/new.cjs",
+    "test": "node tools/test.cjs"
+  }
+}
